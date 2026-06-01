@@ -1,7 +1,8 @@
 from ollama import chat
 import re
-from tools import calculator, get_time, get_weather,classify_intent, load_memory, save_memory, show_memory 
+from tools import calculator, get_time, get_weather,classify_intent
 from research_tool import extract_research_topic,research_topic
+from memory_tools import load_memory, save_memory, show_memory, answer_from_memory, retrieve_relevant_memory
 
 model = "qwen2.5-coder:3b"
 
@@ -154,29 +155,46 @@ while True:
 
     else:
 
-        print("\n[Using AI Chat]")
+        print("\n[Checking Memory...]")
 
-        conversation_history.append(
-            {
-                "role": "user",
-                "content": user_input
-            }
-        )
+        memory_results = retrieve_relevant_memory(user_input)
 
-        assistant_response = chat(
-            model=model,
-            messages=conversation_history
-        )
+        if memory_results:
 
-        assistant_text = assistant_response["message"]["content"]
+            print("[Using Memory Context]")
 
-        conversation_history.append(
-            {
-                "role": "assistant",
-                "content": assistant_text
-            }
-        )
+            answer = answer_from_memory(user_input)
 
-        print("\nAI Response:\n")
-        print(assistant_text)
-        print("\n" + "=" * 50)
+            print("\nMemory Based Answer:\n")
+            print(answer)
+
+            print("\n" + "=" * 50)
+
+        else:
+            print("[Nothing relavent in the Memory]\n")
+            conversation_history.append(
+                {
+                    "role": "user",
+                    "content": user_input
+                }
+            )
+
+            print("[Using AI Chat]")
+
+            assistant_response = chat(
+                model=model,
+                messages=conversation_history
+            )
+
+            assistant_text = assistant_response["message"]["content"]
+
+            conversation_history.append(
+                {
+                    "role": "assistant",
+                    "content": assistant_text
+                }
+            )
+
+            print("\nAI Response:\n")
+            print(assistant_text)
+            print("\n" + "=" * 50)

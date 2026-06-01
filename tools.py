@@ -1,7 +1,7 @@
 import datetime
 import requests
 from ollama import chat
-import json
+
 
 model = 'qwen2.5-coder:3b'
 
@@ -103,42 +103,4 @@ def classify_intent(user_input):
 
     return intent
 
-#=================
-# MEMORY FUNCTION
-#=================
 
-def load_memory():
-
-    try:
-        with open("memory.json", "r", encoding="utf-8") as file:
-            return json.load(file)
-
-    except Exception as error:
-        print(f"Loading memory failed: {error}")
-        return []
-
-
-def save_memory(memory_data):
-
-    try:
-        with open("memory.json", "w", encoding="utf-8") as file:
-            json.dump(memory_data, file, indent=4)
-
-    except Exception as error:
-        print(f"Failed to save memory: {error}")
-
-
-def show_memory():
-
-    memory = load_memory()
-
-    if not memory:
-        return "\nNo memory found.\n"
-
-    output = ""
-
-    for index, item in enumerate(memory, start=1):
-        output += f"\n{index}. {item['title']}"
-
-    return output
-    
