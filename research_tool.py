@@ -54,6 +54,7 @@ def extract_research_topic(user_input):
 def web_search(query):
 
     results_text = ""
+    sources =[]
 
     with DDGS() as ddgs:
         
@@ -70,8 +71,10 @@ def web_search(query):
                 f"Title: {title}\n"
                 f"snippet: {body}\n"
             )
+            if "href" in result:
+                sources.append(result['href'])
 
-    return results_text
+    return results_text,sources
         
 
 
@@ -81,7 +84,7 @@ def research_topic(topic):
 
     print("\n[Searching web...]")
 
-    web_results = web_search(topic)
+    web_results,sources = web_search(topic)
 
     research_prompt = f"""
     You are an expert research analyst. Your task is to extract, analyze, and format a comprehensive, beginner-friendly research report into a strict JSON object.
@@ -141,7 +144,7 @@ def research_topic(topic):
 
     try:
         parsed_json = json.loads(clean_output,strict = False)
-        
+        parsed_json["sources"] = sources
         return parsed_json
     
     except Exception as error:

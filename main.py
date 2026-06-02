@@ -107,6 +107,7 @@ while True:
 
         topic= extract_research_topic(user_input)
         research_data =  research_topic(topic)
+        
        
         if research_data:
             print("\nStructured Research Report:\n")
@@ -122,6 +123,7 @@ while True:
 
             for concept in research_data["key_concepts"]:
                 formatted_report += f"- {concept}\n"
+                
             formatted_report+="## Applications\n"
 
             for app in research_data["applications"]:
@@ -131,6 +133,12 @@ while True:
             for trend in research_data["future_trends"]:
                 formatted_report += f"-{trend}\n"
 
+            formatted_report += "\n## Sources\n\n"
+
+            for source in research_data["sources"]:
+
+                formatted_report += f"- {source}\n"
+            
         # saveing report to memory
         memory = load_memory()
         memory.append(research_data)
