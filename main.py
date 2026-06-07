@@ -1,10 +1,8 @@
-from ollama import chat
 import re
 from tools import calculator, get_time, get_weather,classify_intent
 from research_tool import extract_research_topic,research_topic
 from memory_tools import load_memory, save_memory, show_memory, answer_from_memory, retrieve_relevant_memory
-
-model = "qwen2.5-coder:3b"
+from config import provider
 
 print("\n=== Autonomous Research AI Assistant ===\n")
 print("Type 'exit' to quit.\n")
@@ -189,12 +187,7 @@ while True:
 
             print("[Using AI Chat]")
 
-            assistant_response = chat(
-                model=model,
-                messages=conversation_history
-            )
-
-            assistant_text = assistant_response["message"]["content"]
+            assistant_text = provider.generate(conversation_history)
 
             conversation_history.append(
                 {

@@ -1,9 +1,6 @@
 import datetime
 import requests
-from ollama import chat
-
-
-model = 'qwen2.5-coder:3b'
+from config import provider
 
 # calculator
 
@@ -89,17 +86,15 @@ def classify_intent(user_input):
     """
 
 
-    response = chat(
-        model=model,
-        messages=[
-            {
-                "role": "user",
-                "content": classification_prompt
-            }
-        ]
-    )
+    intent =     provider.generate(
+    [
+        {
+            "role": "user",
+            "content": classification_prompt
+        }
+    ]
+    ).strip().lower()
 
-    intent = response["message"]["content"].strip().lower()
 
     return intent
 

@@ -1,8 +1,7 @@
-from ollama import chat
+from config import provider
 from ddgs import DDGS
 import json
 
-model = 'qwen2.5-coder:3b'
 
 # topic extraction
 
@@ -34,17 +33,15 @@ def extract_research_topic(user_input):
     {user_input}
 
     """
-    respond = chat(
-        model = model,
-        messages = [
-            {
-                "role":"user",
-                "content": extraction_prompt
-            }
-        ]
-    )
 
-    topic = respond["message"]["content"].strip()
+    topic =     provider.generate(
+    [
+        {
+            "role": "user",
+            "content": extraction_prompt
+        }
+    ]
+).strip()
 
     return topic
 
@@ -124,17 +121,15 @@ def research_topic(topic):
     - Do NOT include any conversational intro/outro text, markdown titles, or explanations outside the JSON object.
     """
 
-    response = chat(
-        model = model,
-        messages = [
-            {
-                "role":"user",
-                "content": research_prompt
-            }
-        ]
-    )
+    output =     provider.generate(
+    [
+        {
+            "role": "user",
+            "content": research_prompt
+        }
+    ]
+)
 
-    output = response["message"]["content"]
     clean_output = (
     output
     .replace("```json", "")

@@ -1,7 +1,6 @@
 import json
 import re
-from ollama import chat
-model = 'qwen2.5-coder:3b'
+from config import provider
 
 
 #=================
@@ -105,13 +104,11 @@ def answer_from_memory(user_question):
     User Question:
     {user_question}"""
 
-    response = chat(
-        model=model,
-        messages=[
-            {
-                "role":"user",
-                "content":rag_prompt
-            }
-        ]
-    )
-    return response["message"]["content"]
+    return provider.generate(
+    [
+        {
+            "role": "user",
+            "content": rag_prompt
+        }
+    ]
+)
