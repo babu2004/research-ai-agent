@@ -4,6 +4,8 @@ from config import provider
 
 # calculator
 
+
+
 def calculator(expression):
     try:
         result = eval(expression)
@@ -20,7 +22,48 @@ def get_time():
 # weather
 
 
-def get_weather(city):
+def get_weather(user_input):
+
+    extraction_prompt = f"""
+
+        you are a city extraction system.
+
+        Extract only the city name from the user's request.
+
+        Rules:
+        - Return only the city name
+        - No explanation
+        - No extra text
+
+        Examples:
+
+        User: find hotels in Paris
+        City: Paris
+
+        User: weather forecast for New York
+        City: New York
+
+        User: cheap flights to Tokyo
+        City: Tokyo
+
+        User: give the weather details in tirunelveli
+        City: tirunelveli
+
+
+        user request:
+        {user_input}
+
+        """
+
+
+    city =     provider.generate(
+    [
+        {
+            "role": "user",
+            "content": extraction_prompt
+        }
+    ]
+).strip()
 
     url = f"https://wttr.in/{city}?format=j1"
 
@@ -38,12 +81,56 @@ def get_weather(city):
 
         humidity = current["humidity"]
 
-        return (
-            f"City: {city}\n"
-            f"Temperature: {temperature}°C\n"
-            f"Weather: {description}\n"
-            f"Humidity: {humidity}%"
-        )
+        weather_summary_prompt = f"""
+
+    You are a weather summarization system.
+
+    Task:
+    - Read the user's question about the weather.
+    - Use the provided weather data (city, temperature, description, humidity).
+    - Answer the user's question in a short, natural sentence.
+    - Always mention the city name.
+    - Include temperature in °C, weather description, and humidity percentage.
+    - Keep the summary concise and human-friendly.
+    - Vary the phrasing so answers don’t sound repetitive.
+
+    Example:
+
+    User request:
+    "Is there any possible to get rain in Paris today?"
+
+    Input:
+    City: Paris
+    Temperature: 22°C
+    Weather: Clear sky
+    Humidity: 55%
+
+    Output:
+    "No rain expected in Paris today — it's 22°C, clear skies, and 55% humidity."
+
+    User request:
+    {user_input}
+
+    Input:
+    City: {city}
+    Temperature: {temperature}°C
+    Weather: {description}
+    Humidity: {humidity}%
+
+    """
+
+
+
+
+        summery = provider.generate(
+            [
+                {
+                    "role":"user",
+                    "content":weather_summary_prompt
+                }
+            ]
+        ).strip()
+        return summery
 
     except Exception as error:
 
