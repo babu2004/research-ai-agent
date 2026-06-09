@@ -150,7 +150,6 @@ def run_agent(user_input):
             )
 
             print("\nAI Response:\n")
-            print(conversation_history)
             return assistant_text,None
             
 

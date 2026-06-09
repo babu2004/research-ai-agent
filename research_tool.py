@@ -121,6 +121,7 @@ def research_topic(topic):
     - Do NOT include any conversational intro/outro text, markdown titles, or explanations outside the JSON object.
     """
 
+
     output =     provider.generate(
     [
         {

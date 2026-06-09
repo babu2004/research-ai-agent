@@ -66,75 +66,50 @@ def get_weather(user_input):
 ).strip()
 
     url = f"https://wttr.in/{city}?format=j1"
-
     response = requests.get(url)
-
-    data = response.json()
+    
+    # Get the raw text payload directly to send into the prompt
+    raw_weather_json = response.text
 
     try:
+        weather_reporter_prompt = f"""
+You are an enthusiastic, professional live television weather reporter. 
 
-        current = data["current_condition"][0]
+Task:
+- Read the provided raw JSON weather data payload.
+- Directly answer the user's specific question about the weather using the data.
+- Deliver your forecast in a lively, natural, human-friendly style, just like a news reporter on TV.
+- Always explicitly state the city name.
+- Naturally weave in the current temperature (°C), live outdoor description, and humidity details into your broadcast sentence.
+- If relevant to the user's question, you can scan the "weather" forecast list inside the data to give brief updates on daily high/low temperatures.
 
-        temperature = current["temp_C"]
+Raw Weather Data Payload:
+{raw_weather_json}
 
-        description = current["weatherDesc"][0]["value"]
+User Request:
+"{user_input}"
 
-        humidity = current["humidity"]
+Output Rule:
+- Output ONLY your spoken broadcast line. 
+- Do not include conversational introduction fluff (like "Here is your report:") or markdown tags outside the sentence.
+"""
 
-        weather_summary_prompt = f"""
-
-    You are a weather summarization system.
-
-    Task:
-    - Read the user's question about the weather.
-    - Use the provided weather data (city, temperature, description, humidity).
-    - Answer the user's question in a short, natural sentence.
-    - Always mention the city name.
-    - Include temperature in °C, weather description, and humidity percentage.
-    - Keep the summary concise and human-friendly.
-    - Vary the phrasing so answers don’t sound repetitive.
-
-    Example:
-
-    User request:
-    "Is there any possible to get rain in Paris today?"
-
-    Input:
-    City: Paris
-    Temperature: 22°C
-    Weather: Clear sky
-    Humidity: 55%
-
-    Output:
-    "No rain expected in Paris today — it's 22°C, clear skies, and 55% humidity."
-
-    User request:
-    {user_input}
-
-    Input:
-    City: {city}
-    Temperature: {temperature}°C
-    Weather: {description}
-    Humidity: {humidity}%
-
-    """
-
-
-
-
-        summery = provider.generate(
+        summary = provider.generate(
             [
                 {
-                    "role":"user",
-                    "content":weather_summary_prompt
+                    "role": "user",
+                    "content": weather_reporter_prompt
                 }
             ]
         ).strip()
-        return summery
+        
+        # Clean up any stray quotes the model might add out of habit
+        return summary.strip('"')
 
-    except Exception as error:
+    except Exception as e:
+        return f"I'm sorry, I encountered an issue updating the weather for {city} right now."
 
-        return f"Weather data not found: {error}"
+
 
 
 
